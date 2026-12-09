@@ -1,0 +1,22 @@
+name: recover tests
+on: [push]
+jobs:
+  Autograding:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v2
+      - name: "Run tests"
+        uses: docker://cs50/codespace@sha256:41272f84361281f8e30702a3dfacb02c7dbbda785a136c08d762cd077e313eaf
+        id: run_tests
+        with:
+          entrypoint: /opt/cs50/bin/autograde.sh
+          check50_args: "cs50/problems/2022/fall/recover"
+        env:
+          CHECK50_PATH: /tmp/check50
+      - name: "Write autograding.json"
+        run: |
+          CLASSROOM_DIR=".github/classroom"
+          mkdir -p "$CLASSROOM_DIR"
+          echo '${{ steps.run_tests.outputs.results }}' > "$CLASSROOM_DIR"/autograding.json
+      - name: "Render results"
+        uses: education/autograding@v1
